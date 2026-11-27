@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Панель учителя</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1c2033;--mu:#626880;--ac:#3b5bdb;--bd:#dfe3ef;--ok:#1a8f4c;--no:#d6336c;--wa:#c77d00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14161f;--card:#1e2130;--tx:#eceefa;--mu:#9aa1bd;--ac:#7c93ff;--bd:#33384f;--ok:#4cd08a;--no:#ff7aa8;--wa:#ffb84d;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:960px;margin:0 auto;padding:16px}h1{font-size:22px;margin:0 0 4px}.mu{color:var(--mu);font-size:14px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.sum div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;min-width:100px}.sum b{display:block;font-size:24px;color:var(--tx)}
+.row{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:8px 0;cursor:pointer}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.nm{font-weight:600;flex:1;min-width:150px}
+.tag{font-size:13px;border-radius:99px;padding:1px 10px;border:1px solid currentColor}
+.t-testing{color:var(--ok)}.t-done{color:var(--ac)}.t-left{color:var(--no)}.t-offline{color:var(--wa)}
+.pb{height:8px;background:var(--bd);border-radius:6px;margin-top:8px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ac)}
+.det{display:none;margin-top:10px;font-size:14px;border-top:1px solid var(--bd);padding-top:8px}.open .det{display:block}.det div{padding:2px 0}.det .g{color:var(--ok)}.det .b{color:var(--no)}
+select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:4px 8px}
+button{font:inherit;font-size:14px;background:none;color:var(--ac);border:1px solid var(--ac);border-radius:8px;padding:3px 10px;cursor:pointer}
+button.d{color:var(--no);border-color:var(--no)}#clr{margin-top:14px;color:var(--no);border-color:var(--no);padding:6px 12px;font-size:16px}
+</style></head><body><div class="w">
+<h1>Панель учителя</h1><div class="mu" id="st">Подключение…</div>
+<div class="sum" id="sum"></div>
+<div class="mu" style="margin-bottom:6px">Показать: <select id="flt"></select></div><div id="list"></div>
+<button id="clr">Очистить результаты (выбранного теста)</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const L={testing:'Проходит',done:'Сдал',left:'Вышел',offline:'Нет связи'};
+let off=0,data={},open=new Set(),db=null;
+function ago(t){if(!t)return'';const s=Math.max(0,Math.round((Date.now()+off-t)/1000));return s<10?'только что':s<60?s+' с назад':s<3600?Math.round(s/60)+' мин назад':Math.round(s/3600)+' ч назад'}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function draw(){
+ const flt=$('#flt');const T=[...new Set(Object.values(data).map(v=>v.test||'Без названия'))].sort();
+ const cur=flt.value||'';flt.innerHTML='<option value="">Все тесты</option>'+T.map(x=>'<option>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');flt.value=T.includes(cur)?cur:'';
+ const E=Object.entries(data).filter(([,v])=>!flt.value||(v.test||'Без названия')===flt.value).sort((a,b)=>(b[1].started||0)-(a[1].started||0));
+ const c={};E.forEach(([,v])=>c[v.status]=(c[v.status]||0)+1);
+ const sum=$('#sum');sum.innerHTML='';
+ [['Всего',E.length],['Проходят',c.testing||0],['Сдали',c.done||0],['Вышли',(c.left||0)+(c.offline||0)]].forEach(([a,b])=>{const d=el('div','mu',a);d.prepend(el('b',null,b));sum.append(d)});
+ const list=$('#list');list.innerHTML='';
+ if(!E.length){list.append(el('p','mu','Пока никто не начал тест.'));return}
+ E.forEach(([id,v])=>{
+  const r=el('div','row'+(open.has(id)?' open':''));
+  const tot=v.total||0,an=v.answered||0,mx=v.max||tot;
+  const top=el('div','top');
+  top.append(el('span','nm',(v.name||'—')+(v.test?' · '+v.test:'')),el('span','tag t-'+v.status,L[v.status]||v.status),el('span',null,'Отвечено: '+an+'/'+tot));
+  if(v.score!=null)top.append(el('b',null,(v.status==='testing'?'Сейчас: ':'Балл: ')+v.score+'/'+mx+(v.percent!=null?' ('+v.percent+'%)':'')));
+  top.append(el('span','mu',ago(v.updated)));
+  if(v.retry)top.append(el('span','mu','пересдача разрешена'));
+  else if(v.status!=='testing'){const b=el('button',null,'Пересдача');b.onclick=e=>{e.stopPropagation();db.ref('sessions/'+id+'/retry').set(true)};top.append(b)}
+  const x=el('button','d','✕');x.title='Удалить запись';x.onclick=e=>{e.stopPropagation();if(confirm('Удалить запись «'+(v.name||'')+'»?'))db.ref('sessions/'+id).remove()};top.append(x);
+  const pb=el('div','pb');const i=document.createElement('i');i.style.width=Math.min(100,tot?an/tot*100:0)+'%';pb.append(i);
+  const det=el('div','det');const A=v.answers||{},rv=v.rev||null,ok=v.ok||null;
+  if(rv){Object.keys(rv).sort().forEach(k=>{const a=A[k],row=el('div',ok?(ok[k]?'g':'b'):null,(ok?(ok[k]?'✓ ':'✗ '):'')+rv[k][0]+' → '+(a||'— нет ответа —')+(ok&&!ok[k]?'  (верно: '+rv[k][1]+')':''));det.append(row)})}
+  else if(Object.keys(A).length){Object.keys(A).sort().forEach(k=>det.append(el('div',null,k+': '+A[k])))}
+  else det.textContent='Ответов пока нет.';
+  r.append(top,pb,det);
+  r.onclick=()=>{open.has(id)?open.delete(id):open.add(id);r.classList.toggle('open')};
+  list.append(r)});
+}
+$('#flt').onchange=draw;
+try{
+ firebase.initializeApp(FIREBASE_CONFIG);db=firebase.database();
+ db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);
+ db.ref('sessions').on('value',s=>{data=s.val()||{};$('#st').textContent='● Онлайн, обновляется автоматически';draw()},()=>$('#st').textContent='Нет доступа к базе: проверьте правила (Rules) в Firebase');
+ $('#clr').onclick=()=>{const f=$('#flt').value,ids=Object.entries(data).filter(([,v])=>!f||(v.test||'Без названия')===f).map(([k])=>k);if(!ids.length)return;if(confirm('Удалить результаты: '+(f||'всех тестов')+' ('+ids.length+')?')){const u={};ids.forEach(k=>u[k]=null);db.ref('sessions').update(u)}};
+ setInterval(draw,15000);
+}catch(e){$('#st').textContent='Заполните config.js данными из Firebase'}
+</script></body></html>

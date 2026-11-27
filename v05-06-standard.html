@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prepare 2 · Level 3 · Unit 5 Grammar</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1c2033;--mu:#626880;--ac:#3b5bdb;--acx:#fff;--ok:#1a8f4c;--no:#d6336c;--bd:#dfe3ef;--okb:#e6f6ec;--nob:#fde8ef;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161f;--card:#1e2130;--tx:#eceefa;--mu:#9aa1bd;--ac:#7c93ff;--acx:#10131f;--ok:#4cd08a;--no:#ff7aa8;--bd:#33384f;--okb:#17332480;--nob:#3a1f2c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161f;--card:#1e2130;--tx:#eceefa;--mu:#9aa1bd;--ac:#7c93ff;--acx:#10131f;--ok:#4cd08a;--no:#ff7aa8;--bd:#33384f;--okb:#17332480;--nob:#3a1f2c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin:0 0 14px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 4px}
+.mu{color:var(--mu);font-size:14px}
+.box{display:flex;flex-wrap:wrap;gap:8px;border:1px dashed var(--bd);border-radius:10px;padding:10px;margin:10px 0}
+.box span{background:var(--bg);border-radius:8px;padding:2px 10px}
+ol{padding-left:22px;margin:10px 0 0}li{margin:0 0 12px}
+input[type=text]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;min-width:110px;max-width:100%}
+input.wide{display:block;width:100%;margin-top:6px}
+input:focus{outline:2px solid var(--ac)}
+u{text-decoration-thickness:2px}
+.opt{display:inline-flex;gap:4px;vertical-align:baseline;margin:0 2px}
+.opt button{font:inherit;font-size:14px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:0 8px;cursor:pointer}
+.opt button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+sup{color:var(--mu);font-weight:600}
+.btn{font:inherit;font-weight:600;background:var(--ac);color:var(--acx);border:0;border-radius:10px;padding:12px 22px;cursor:pointer}
+.btn:disabled{opacity:.5}
+input.nm{display:block;width:100%;margin:12px 0;padding:10px}
+.warn{background:var(--nob);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:14px}
+.big{font-size:56px;font-weight:700;line-height:1;margin:8px 0}
+.r{padding:8px 10px;border-radius:8px;margin:6px 0;font-size:15px}
+.r.ok{background:var(--okb)}.r.no{background:var(--nob)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:6px 0;font-size:14px;color:var(--mu)}
+.hide{display:none}
+</style></head>
+<body><div class="w">
+
+<div id="start" class="card">
+<h1 id="ttl"></h1>
+<div class="mu" id="sub"></div>
+<label for="nm" style="display:block;margin-top:14px">Ваше имя и фамилия</label>
+<input id="nm" class="nm" type="text" placeholder="Например: Айгерим Н." autocomplete="off">
+<div class="warn"><b>Правила.</b> Во время теста нельзя выходить со страницы, переключать вкладки или приложения, сворачивать браузер, обновлять страницу. Если выйдете, <b>все ответы удалятся</b>, тест будет закрыт с результатом 0. Учитель видит ваш прогресс в реальном времени.</div>
+<button class="btn" id="go" disabled>Начать тест</button>
+</div>
+
+<div id="test" class="hide">
+<div class="bar">Не выходите со страницы: ответы будут удалены.</div>
+<div id="qs"></div>
+<button class="btn" id="send">Отправить ответы</button>
+</div>
+
+<div id="end" class="card hide"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const D={"id": "v05-06-standard", "title": "Units 5–6 Vocabulary · Standard", "groups": {"Unit 5": 25, "Unit 6": 25}, "sections": [{"g": "Unit 5", "t": "Exercise 1", "d": "Read the sentences and circle the correct options.", "skip": [0], "items": ["Lily is very good at <i>ICT</i>. She is creating her own website now. (пример)", "In [history|chemistry] we are studying Ancient Greece.", "Last year in [biology|PE] we grew vegetables in the school garden.", "I’m studying two [physics|foreign languages]: Spanish and German.", "Jake’s favourite subject is [ICT|PE]. He loves all sports.", "This term in [drama|science] we are doing the play Peter Pan.", "I have to study one [science subject|foreign language] this year: chemistry, biology or physics.", "In most schools, students have to study [maths|drama].", "The [chemistry|history] teacher is great. He does cool experiments with us."], "a": ["history", "biology", "foreign languages", "PE", "drama", "science subject", "maths", "chemistry"]}, {"g": "Unit 5", "t": "Exercise 2", "d": "Complete the sentences with the correct subjects (the first letters are given).", "skip": [0], "items": ["You can study ancient civilisations in <i>history</i>. (пример)", "In __ this term we are studying the body. <span class=\"mu\">(b…)</span>", "It’s important to learn a __ so you can communicate wherever you go. <span class=\"mu\">(f… l…)</span>", "Tom is making a phone holder in __. <span class=\"mu\">(d… and t…)</span>", "Last term in __ we studied mountains. <span class=\"mu\">(g…)</span>", "I think __ is a very difficult subject. I’m not very good with numbers. <span class=\"mu\">(m…)</span>", "Today in __ we were studying the speed of light and sound. <span class=\"mu\">(p…)</span>"], "a": ["biology", "foreign language", ["design and technology", "design technology"], "geography", "maths", "physics"]}, {"g": "Unit 5", "t": "Exercise 3", "d": "Word patterns: choose the stress pattern of each word. (Example: history = Oo)", "letters": ["Oo", "Ooo", "oOoo"], "items": ["drama", "biology", "chemistry", "physics", "technology", "languages", "geography", "foreign", "science"], "a": ["Oo", "oOoo", "Ooo", "Oo", "oOoo", "Ooo", "oOoo", "Oo", "Oo"]}, {"g": "Unit 5", "t": "Exercise 4", "d": "Circle the verb that has a similar meaning to the verb take.", "skip": [0], "items": ["take exams: <i>do</i> (пример)", "take a train: [travel|reserve|miss]", "take medicine: [buy|use|need]", "take the first turning: [miss|go past|go along]", "take a photo: [make|study|carry]", "take an umbrella: [lose|carry|use]", "take a subject: [pass|study|look at]"], "a": ["travel", "use", "go along", "make", "carry", "study"]}, {"g": "Unit 5", "t": "Exercise 5", "d": "Complete the sentences with the correct words from the box.", "box": ["exam", "medicine", "photos", "subjects", "train", "turning", "umbrella"], "skip": [0], "items": ["I didn’t take an <i>umbrella</i>, so I got very wet. (пример)", "What __ are you taking at school this year?", "We took the __ from Barcelona to Madrid.", "Take the second __ on your left.", "Are you feeling better? Did you take your __?", "Steve took hundreds of __ on holiday.", "They are taking the __ right now. I hope they do well."], "a": ["subjects", "train", "turning", "medicine", "photos", "exam"]}, {"g": "Unit 5", "t": "Exercise 6", "d": "Complete the conversation with the words from the box.", "box": ["chemistry", "history", "ICT", "science", "train", "subjects"], "p": "A: Hi! Where are you going?<br>B: I’m taking the <i>train</i> home. What did you think of the exams?<br>A: They were OK. What __ are you taking next term?<br>B: I chose __ because I like learning about the past. I also chose __ because I like working on my computer. What about you?<br>A: I love __, but I could only choose two subjects. So, I chose biology and __. I don’t like physics as much.<br>B: Cool! Here’s my train. See you later!", "a": ["subjects", "history", "ICT", "science", "chemistry"]}, {"g": "Unit 6", "t": "Exercise 1", "d": "Match the materials with the correct items. Some materials can go next to more than one item: choose any correct one.", "letters": ["cotton", "glass", "leather", "paper", "silver", "wood", "wool"], "skip": [0], "items": ["ring — <i>silver</i> (пример)", "window", "box", "dress", "shoes", "sweater", "necklace"], "a": ["glass", ["paper", "wood"], ["cotton", "wool", "leather"], "leather", ["cotton", "wool"], "silver"]}, {"g": "Unit 6", "t": "Exercise 2", "d": "Complete the words with the missing vowels and write the whole word.", "skip": [0], "items": ["My mum wears a <i>gold</i> wedding ring. (пример)", "I prefer __ jewellery to gold. <span class=\"mu\">(s _ l v _ r)</span>", "Dad puts his money in a __ wallet. <span class=\"mu\">(l _ _ t h _ r)</span>", "In the summer, I wear __ T-shirts. <span class=\"mu\">(c _ t t _ n)</span>", "Jason kicked the ball into the window and the __ broke. <span class=\"mu\">(g l _ s s)</span>", "The school encourages students to have a reusable __ water bottle. <span class=\"mu\">(p l _ s t _ c)</span>", "In the winter, you need to wear a sweater made of __ to stay warm. <span class=\"mu\">(w _ _ l)</span>", "This old coin is made of __, but it isn’t gold or silver. <span class=\"mu\">(m _ t _ l)</span>", "In design and technology we are using __ to make boxes. <span class=\"mu\">(w _ _ d)</span>"], "a": ["silver", "leather", "cotton", "glass", "plastic", "wool", "metal", "wood"]}, {"g": "Unit 6", "t": "Exercise 3", "d": "Match the sentence halves 1–9 to A–I.", "legend": ["A plate I can put the cake on?", "B is pretty?", "C sweater my grandmother gave me.", "D They’re too hard.", "E is lovely.", "F because it was so heavy.", "G He is four.", "H nice and soft.", "I He is very old."], "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "skip": [0], "items": ["I love this colourful woollen → <i>C</i> (пример)", "Freda dropped the box", "Do you think Lina", "These biscuits don't taste very nice.", "Grandad is 92 this year.", "Do you have a round", "This is my little brother.", "The view of the mountains", "This leather handbag is"], "a": ["F", "B", "D", "I", "A", "G", "E", "H"]}, {"g": "Unit 6", "t": "Exercise 4", "d": "Put the words in the correct order and write the whole sentence (including the beginning given).", "type": "type", "skip": [0], "items": ["lovely / my jewellery / in this / old box — <i>I keep my jewellery in this lovely, old box.</i> (пример)", "is / soft / smooth / and — This blanket …", "wearing / made of / pretty / clothes / cotton — I like …", "is / round / smooth and — A football …", "very / that box / heavy / is — Be careful. …", "small / a / in his pocket / hard stone — Dad keeps …", "and / colourful / is / it / talk / can — This parrot …", "large / is / made of / wood / and it’s — This object …", "four years old / is / sister — My little …"], "a": [["this blanket is soft and smooth", "this blanket is smooth and soft"], "i like wearing pretty clothes made of cotton", "a football is smooth and round", ["be careful that box is very heavy", "that box is very heavy"], "dad keeps a small hard stone in his pocket", ["this parrot is colourful and it can talk", "this parrot can talk and it is colourful"], ["this object is large and it's made of wood", "this object is made of wood and it's large"], "my little sister is four years old"]}, {"g": "Unit 6", "t": "Exercise 5", "d": "Complete the sentences with the words from the box.", "box": ["hard", "heavy", "large", "pretty", "round", "soft"], "skip": [0], "items": ["I think your friend Gina is very <i>pretty</i>. (пример)", "This material is lovely and __. It’s perfect to make a baby’s blanket.", "Look at the moon, it is almost completely __ tonight.", "A: Can you carry that box?<br>B: Don’t worry it’s not __.", "I don’t like this bed, it’s too __. I feel like I’m lying on the floor.", "They have a really __ garden and a swimming pool. It’s amazing."], "a": ["soft", "round", "heavy", "hard", "large"]}, {"g": "Unit 6", "t": "Exercise 6", "d": "Complete the text with the words from the box.", "box": ["attractive", "colourful", "gate", "glass", "light", "round", "small", "soft", "old", "wood"], "p": "This beautiful <i>old</i> house is very __. It has a __ garden, but there is a __ at the bottom to enter the forest. The house has large windows made of __, so the rooms are __. It is also very __ as each room is a different colour. The floors are all made of __. There are two sofas and a __ dining table with four chairs and there are two beds upstairs which are lovely and __.", "a": ["attractive", "small", "gate", "glass", "light", "colourful", "wood", "round", "soft"]}]};let TOT=0,MAXP=0;
+let items=[],ans={},state='start',t0=0,fs=false;
+const LK='lock_'+location.pathname;
+let db=null,me=null,sid='',TS=()=>{try{return firebase.database.ServerValue.TIMESTAMP}catch(e){return 0}};
+try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.database()}catch(e){}
+function push(p){try{me&&me.update(p)}catch(e){}}
+let pt=0;function prog(){clearTimeout(pt);pt=setTimeout(()=>{if(state!=='testing')return;const a={};items.forEach(it=>{if((ans[it.id]||'').trim())a[it.id]=ans[it.id]});const sc2=Math.round(items.reduce((x,it)=>x+(ok(it,ans[it.id])?(it.w||1):0),0)*10)/10;push({answered:Object.keys(a).length,answers:a,score:sc2,updated:TS()});try{localStorage.setItem(LK,JSON.stringify({sid,name:$('#nm').value.trim(),status:'testing',score:sc2,max:(typeof MAXP==='undefined'?items.length:MAXP)}))}catch(e){}},400)}
+
+function norm(s){return (s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:]/g,' ').replace(/\s+/g,' ').trim()}
+function ok(it,v){v=norm(v);if(!v)return false;
+ if(it.set)return it.set.includes(v)&&!it.sib.slice(0,it.sib.indexOf(it.id)).some(i=>norm(ans[i])===v);
+ return it.a.map(norm).includes(v)}
+const IN=(id,c)=>'<input '+(c?'class="'+c+'" ':'')+'type="text" data-id="'+id+'" autocomplete="off" autocapitalize="off" spellcheck="false">';
+const OP=(id,l)=>'<span class="opt" data-id="'+id+'">'+l.map(x=>'<button type="button" data-v="'+x+'">'+x+'</button>').join('')+'</span>';
+function build(){
+ const root=$('#qs');root.innerHTML='';items=[];
+ D.sections.forEach((s,si)=>{
+  const c=document.createElement('div');c.className='card';let k=0;const A=(s.a||[]).slice();
+  const add=(a,q)=>{k++;const id='s'+si+'_'+k;items.push({id,s:(s.g?s.g+' · ':'')+s.t,g:s.g,n:k,a:[].concat(a),q});return id};
+  const tok=str=>str.replace(/\[([^\]]+)\]|__/g,(m,o)=>{const id=add(A.shift(),str);return o?OP(id,o.split('|')):IN(id)});
+  let h='<h2>'+s.t+'</h2><div class="mu">'+s.d+'</div>';
+  if(s.box)h+='<div class="box">'+s.box.map(w=>'<span>'+w+'</span>').join('')+'</div>';
+  if(s.legend)h+='<div class="box">'+s.legend.map(w=>'<span>'+w+'</span>').join('')+'</div>';
+  if(s.img)h+='<img src="'+s.img+'" alt="" style="max-width:100%;margin-top:8px;border-radius:8px">';
+  if(s.set){const ids=[];h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">';
+   for(let i=0;i<s.n;i++){const id=add(s.set.join(', '),'');ids.push(id);h+=IN(id)}h+='</div>';
+   items.slice(-s.n).forEach(it=>{it.set=s.set.map(norm);it.sib=ids;it.a=['любое из: '+s.set.join(', ')]})}
+  if(s.p)h+='<p>'+tok(s.p)+'</p>';
+  if(s.items)h+='<ol>'+s.items.map((q,i)=>{if(s.skip&&s.skip.includes(i))return '<li value="'+(i+1)+'">'+q+'</li>';
+   const ex=s.gapsOnly&&!/__/.test(q);if(ex)return '<li>'+q+'</li>';
+   if(s.type==='type'){const id=add(A.shift(),q);return '<li>'+q+IN(id,'wide')+'</li>'}
+   if(s.letters){const id=add(A.shift(),q);return '<li>'+q+' '+OP(id,s.letters)+'</li>'}
+   return '<li>'+tok(q)+'</li>'}).join('')+'</ol>';
+  c.innerHTML=h;root.appendChild(c)});
+ root.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{ans[i.dataset.id]=i.value;prog()}));
+ root.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  o.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));ans[o.dataset.id]=b.dataset.v;prog()}));
+ const cnt={};items.forEach(i=>cnt[i.g]=(cnt[i.g]||0)+1);items.forEach(i=>i.w=D.groups?D.groups[i.g]/cnt[i.g]:1);
+ TOT=items.length;MAXP=Math.round(items.reduce((a,i)=>a+i.w,0));
+}
+build();$('#ttl').textContent=D.title;$('#sub').textContent='PREPARE Second Edition · Level 3 · '+TOT+(D.groups?' вопросов, всего '+MAXP+' баллов':' вопросов, 1 балл за каждый');document.title=D.title;
+if(D.audio){const a=document.createElement('div');a.className='card';a.id='aud';a.innerHTML='<b>🎧 Аудио</b><audio controls preload="none" src="'+D.audio+'" style="width:100%;margin-top:8px"></audio>';$('#test').insertBefore(a,$('#qs'))}
+$('#nm').addEventListener('input',e=>$('#go').disabled=e.target.value.trim().length<2);
+$('#go').addEventListener('click',async()=>{
+ build();ans={};
+ $('#start').classList.add('hide');$('#test').classList.remove('hide');
+ window.scrollTo(0,0);
+ 
+ state='testing';t0=Date.now();
+ if(db){try{sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);me=db.ref('sessions/'+sid);
+  me.set({test:D.title,name:$('#nm').value.trim(),status:'testing',answered:0,total:items.length,max:MAXP,started:TS(),updated:TS()});
+  me.onDisconnect().update({status:'offline'});db.ref('.info/connected').on('value',s=>{if(s.val()&&me&&state==='testing'){me.update({status:'testing'});me.onDisconnect().update({status:'offline'})}})}catch(e){}}
+ try{localStorage.setItem(LK,JSON.stringify({sid,name:$('#nm').value.trim(),status:'testing',score:0,max:(typeof MAXP==='undefined'?items.length:MAXP)}))}catch(e){}
+});
+
+function leave(){if(state!=='testing'||Date.now()-t0<1500)return;fin(true)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+window.addEventListener('pagehide',leave);
+if(window.matchMedia&&matchMedia('(pointer:fine)').matches)window.addEventListener('blur',()=>setTimeout(()=>{if(state==='testing'&&!document.hasFocus())leave()},700));
+document.addEventListener('fullscreenchange',()=>{if(fs&&state==='testing'&&!document.fullscreenElement)leave()});
+window.addEventListener('beforeunload',e=>{if(state==='testing'){e.preventDefault();e.returnValue=''}});
+['copy','cut','paste','contextmenu'].forEach(ev=>document.addEventListener(ev,e=>{if(state==='testing')e.preventDefault()}));
+
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function fin(left){
+ if(state!=='testing')return;
+ state=left?'left':'done';
+ try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+ const name=$('#nm').value.trim();
+ let sc=0,rev='',cur='';const gs={};
+ items.forEach(it=>{
+  const v=ans[it.id]||'',g=ok(it,v);if(g){sc+=it.w;gs[it.g]=(gs[it.g]||0)+it.w}
+  if(it.s!==cur){cur=it.s;rev+='<h2 style="margin-top:16px">'+cur+'</h2>'}
+  rev+='<div class="r '+(g?'ok':'no')+'"><b>'+it.n+'.</b> '+(g?'✓ ':'✗ ')+esc(v||'— нет ответа —')+(g?'':'<br><span class="mu">Правильно: '+esc(it.a[0])+'</span>')+'</div>';
+ });
+ const N=MAXP,p=Math.round(sc/N*100),f1=x=>String(Math.round(x*10)/10);
+ const fin={};items.forEach(it=>{if((ans[it.id]||'').trim())fin[it.id]=ans[it.id]});
+ try{me&&me.onDisconnect().cancel()}catch(e){}
+ push({status:left?'left':'done',score:Math.round(sc*10)/10,percent:p,max:N,answered:Object.keys(fin).length,answers:fin,updated:TS()});
+ try{localStorage.setItem(LK,JSON.stringify({sid,name,status:left?'left':'done',score:Math.round(sc*10)/10,max:N}))}catch(e){}
+ const msg=p>=85?'Отличный результат!':p>=65?'Хорошо, но есть над чем поработать.':p>=45?'Неплохо, повторите правила сравнения.':'Стоит повторить слова этого юнита.';
+ $('#test').classList.add('hide');
+ const e=$('#end');e.classList.remove('hide');
+ e.innerHTML='<div class="mu">'+esc(name)+' · '+esc(D.title)+'</div><div class="big">'+f1(sc)+' / '+N+'</div><b>'+p+'%</b> · '+msg+(D.groups?'<div style="margin-top:8px">'+Object.keys(D.groups).map(k=>k+': <b>'+f1(gs[k]||0)+' / '+D.groups[k]+'</b>').join(' · ')+'</div>':'')+(left?'<p>Вы вышли со страницы: тест завершён, продолжить с этого места нельзя. Засчитаны ответы, которые вы успели дать. Если это случайность, обратитесь к учителю: он может разрешить пересдачу.</p>':'<div style="margin-top:12px">'+rev+'</div>');
+ window.scrollTo(0,0);
+}
+$('#send').addEventListener('click',()=>fin(false));
+(function(){let L=null;try{L=JSON.parse(localStorage.getItem(LK))}catch(e){}
+ if(!L)return;
+ $('#start').classList.add('hide');const e=$('#end');e.classList.remove('hide');
+ e.innerHTML='<h1>Тест завершён</h1><p>'+(L.status==='done'?'Вы уже сдали этот тест.':'Вы вышли со страницы теста, поэтому продолжить с того места нельзя.')+'</p><div class="big">'+(L.score==null?'?':L.score)+' / '+(L.max||'?')+'</div><p class="mu">Засчитан результат за ответы, которые вы успели дать. Если нужна пересдача, обратитесь к учителю.</p><button class="btn" id="rt">Учитель разрешил пересдачу? Проверить</button><div class="mu" id="rm" style="margin-top:8px"></div>';
+ const chk=man=>{if(!db||!L.sid){if(man)$('#rm').textContent='Нет связи с сервером.';return}
+  db.ref('sessions/'+L.sid+'/retry').once('value').then(s=>{if(s.val()===true){try{localStorage.removeItem(LK)}catch(x){}location.reload()}else if(man)$('#rm').textContent='Пока не разрешено. Попросите учителя нажать «Пересдача».'}).catch(()=>{if(man)$('#rm').textContent='Нет связи с сервером.'})};
+ $('#rt').onclick=()=>chk(true);
+ if(db&&L.sid){if(L.status==='testing')try{db.ref('sessions/'+L.sid).update({status:'left'})}catch(x){}chk(false)}
+})();
+</script></body></html>
