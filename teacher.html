@@ -48,8 +48,9 @@ function draw(){
   top.append(el('span','nm',(v.name||'—')+(v.test?' · '+v.test:'')),el('span','tag t-'+v.status,L[v.status]||v.status),el('span',null,'Отвечено: '+an+'/'+tot));
   if(v.score!=null)top.append(el('b',null,(v.status==='testing'?'Сейчас: ':'Балл: ')+v.score+'/'+mx+(v.percent!=null?' ('+v.percent+'%)':'')));
   top.append(el('span','mu',ago(v.updated)));
-  if(v.retry)top.append(el('span','mu','пересдача разрешена'));
-  else if(v.status!=='testing'){const b=el('button',null,'Пересдача');b.onclick=e=>{e.stopPropagation();db.ref('sessions/'+id+'/retry').set(true)};top.append(b)}
+  if(v.retry||v.resume)top.append(el('span','mu',v.resume?'продолжение разрешено':'пересдача разрешена'));
+  else if(v.status!=='testing'){const b=el('button',null,'Пересдача');b.onclick=e=>{e.stopPropagation();db.ref('sessions/'+id).update({retry:true,resume:null})};top.append(b);
+    if(id.startsWith('t2p_')&&v.status!=='done'){const c=el('button',null,'Продолжить');c.onclick=e=>{e.stopPropagation();db.ref('sessions/'+id).update({resume:true,retry:null})};top.append(c)}}
   const x=el('button','d','✕');x.title='Удалить запись';x.onclick=e=>{e.stopPropagation();if(confirm('Удалить запись «'+(v.name||'')+'»?'))db.ref('sessions/'+id).remove()};top.append(x);
   const pb=el('div','pb');const i=document.createElement('i');i.style.width=Math.min(100,tot?an/tot*100:0)+'%';pb.append(i);
   const det=el('div','det');const A=v.answers||{},rv=v.rev||null,ok=v.ok||null;
