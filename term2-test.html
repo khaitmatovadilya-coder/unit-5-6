@@ -56,7 +56,7 @@ const local=()=>{try{return JSON.parse(localStorage.getItem(LK))}catch(e){return
 const keep=()=>{try{localStorage.setItem(LK,JSON.stringify({sid,name:$('#nm').value,ans}))}catch(e){}};
 const score=()=>items.filter(i=>ok(i,ans[i.id])).length;
 const done=()=>Object.values(ans).filter(v=>v.some(x=>x&&x.trim())).length;
-function push(p){if(ref)ref.update(Object.assign({answers:ans,answered:done(),score:score(),updated:Date.now()},p)).catch(()=>{})}
+function push(p){if(ref)ref.update(Object.assign({answers:ans,answered:done(),score:score(),rev:Object.fromEntries(items.map(i=>[i.id,[i.s.t+' №'+i.n,i.a.map(a=>a[0]).join(', ')]])),ok:Object.fromEntries(items.map(i=>[i.id,ok(i,ans[i.id])])),updated:Date.now()},p)).catch(()=>{})}
 function build(){
  const inp=(it,k,c)=>`<input ${c||''} data-id="${it.id}" data-k="${k}" value="${esc((ans[it.id]||[])[k]||'')}" placeholder="${esc((it.h||[])[k]||'')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
  $('#qs').innerHTML=S.map(s=>{const list=items.filter(i=>i.s===s);
@@ -81,7 +81,7 @@ function begin(mode,old){
 /* экран блокировки: ждёт разрешения учителя */
 function locked(){
  state='locked';show('end');
- ref.on('value',snap=>{if(state!=='locked')return;const d=snap.val();if(!d)return;
+ ref.on('value',snap=>{if(state!=='locked')return;const d=snap.val();if(!d){try{localStorage.removeItem(LK)}catch(e){}location.reload();return}
   $('#nm').value=d.name;
   const can=d.retry?'new':d.resume?'resume':'';
   $('#end').innerHTML=`<h1>${esc(d.name)}, вы уже заходили в этот тест</h1><p>${can?(can==='new'?'Учитель разрешил начать тест заново.':'Учитель разрешил продолжить тест.'):'Попытка только одна. Подойдите к учителю: он может разрешить продолжить или начать заново. Эту страницу можно не закрывать.'}</p>${can?`<button id="un">${can==='new'?'Начать заново':'Продолжить'}</button>`:''}`;
