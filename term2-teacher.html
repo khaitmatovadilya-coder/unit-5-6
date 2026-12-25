@@ -1,0 +1,14 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Учитель · Term 2 Test</title>
+<style>:root{color-scheme:light dark}body{font:15px system-ui,sans-serif;margin:16px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;padding:8px;text-align:left}button{font:inherit;margin:2px;padding:6px 10px}div{overflow-x:auto}</style></head><body>
+<h2>Prepare 3 · Term 2 Test Plus: ученики</h2><p id="m">Загрузка…</p><div><table><thead><tr><th>Ученик</th><th>Статус</th><th>Отвечено</th><th>Баллы</th><th>Выходы</th><th>Разрешить</th></tr></thead><tbody id="b"></tbody></table></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N={testing:'пишет',done:'сдал(а)',left:'вышел(а)',offline:'нет связи'};
+try{firebase.initializeApp(FIREBASE_CONFIG);const root=firebase.database().ref('sessions');
+root.on('value',s=>{const r=Object.entries(s.val()||{}).filter(([k])=>k.startsWith('t2p_')).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
+ $('#m').textContent=r.length?'':'Пока никто не заходил.';
+ $('#b').innerHTML=r.map(([k,d])=>`<tr><td>${esc(d.name)}</td><td>${esc(N[d.status]||d.status)}${d.resume?' · разрешено продолжить':''}${d.retry?' · разрешено заново':''}</td><td>${+d.answered||0}/64</td><td>${+d.score||0}</td><td>${+d.warnings||0}</td><td><button data-k="${esc(k)}" data-a="resume">Продолжить</button><button data-k="${esc(k)}" data-a="retry">Заново</button></td></tr>`).join('')},e=>$('#m').textContent='Нет доступа к базе: '+e.message);
+$('#b').onclick=e=>{const{k,a}=e.target.dataset;if(k)root.child(k).update({resume:a==='resume'||null,retry:a==='retry'||null}).catch(x=>$('#m').textContent='Не удалось: '+x.message)};
+}catch(e){$('#m').textContent='Не найден config.js: положите его в ту же папку.'}
+</script></body></html>
